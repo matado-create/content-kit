@@ -7,8 +7,10 @@ voice-tags.json (разметка комментариев, если включ�
 """
 import json
 import os
+import re
 import statistics
 from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from conf import DATA as IG, TZ
 
@@ -72,7 +74,8 @@ def main():
         for k in ("topic", "goal", "about", "dur"):  # topic — подача, about — тема (о чем)
             if e.get(k):
                 t[k] = e[k]
-        t["off"] = e.get("off") is True  # автор убрал ролик из таблиц и из среднего (пробный, перемонтаж)
+        if isinstance(e.get("off"), bool):  # true: автор убрал ролик из таблиц; false: вернул пробный в таблицы
+            t["off"] = e["off"]
         tags[code] = t
     now = datetime.fromisoformat(snap["taken_at"]).replace(tzinfo=TZ)
     vtags = load(IG / "voice-tags.json", None)
@@ -80,6 +83,18 @@ def main():
 
     # подписки делим на охват из той же строки Business Suite: оба числа сняты в одну минуту,
     # иначе охват из API растет, а подписки стоят, и сигнал сам ползет вниз
+    # просмотры новым и подписчикам по роликам: снимки карточек Business Suite (bs_split.py, необязательно)
+    split = {}
+    try:
+        for line in (IG / "split-history.jsonl").read_text().splitlines():
+            row = json.loads(line)
+            for code, v in row["r"].items():
+                split.setdefault(code, []).append([row["t"], *v])
+    except FileNotFoundError:
+        pass
+    except (ValueError, KeyError) as e:
+        WARN.append(f"Деление на новых и подписчиков прочиталось не целиком ({e.__class__.__name__}).")
+
     reels = []
     for m in snap["media"]:
         if m["media_type"] != "VIDEO":
@@ -93,8 +108,11 @@ def main():
         dur = tg.get("dur")
         fr = (follows.get("rows") or {}).get(code, {})
         fol, fol_reach = fr.get("follows"), fr.get("reach")
+        # пробный ролик (Инстаграм не показал его подписчикам в ленте) скрыт из таблиц и «обычно»,
+        # но его просмотры идут в общие цифры; ручная пометка off в tags-edit.json важнее
+        off = tg["off"] if isinstance(tg.get("off"), bool) else m.get("is_shared_to_feed") is False
         reels.append({
-            "id": code, "url": m["permalink"],
+            "id": code, "mid": m["id"], "url": m["permalink"],
             "th": f"th/{code}.jpg" if (IG / "th" / f"{code}.jpg").exists() else None,
             "nm": tg.get("name") or f"Ролик {pub:%d.%m}, {pub:%H:%M}",
             "sh": tg.get("short") or f"{pub:%d.%m}",
@@ -112,9 +130,10 @@ def main():
             "com": pct(m.get("comments_count", 0), reach),
             "fol": round(1000 * fol / fol_reach, 1) if fol is not None and fol_reach else None,
             "fol_abs": fol,
+            "split": split.get(code, []),  # [[когда, новым, подписчикам], ...]
             "comments": m.get("comments_count", 0),
-            "in_norm": tg.get("norm", True) and not tg.get("off"),
-            "off": bool(tg.get("off")),
+            "in_norm": tg.get("norm", True) and not off,
+            "off": off,
         })
 
     # норма: ролики старше суток, последние 10
@@ -195,6 +214,16 @@ def main():
     except Exception as e:
         day = None
         WARN.append(f"Просмотры за сутки не посчитались ({e.__class__.__name__}).")
+    try:
+        split24 = build_split24()
+    except Exception as e:
+        split24 = None
+        WARN.append(f"Доля новых за сутки не посчиталась ({e.__class__.__name__}).")
+    try:
+        wait = build_wait(snap, prof.get("username"))
+    except Exception as e:
+        wait = None
+        WARN.append(f"Список «Ждут ответа» не посчитался ({e.__class__.__name__}).")
     data = {
         "updated": now.strftime("%d.%m %H:%M"),
         "updated_iso": now.isoformat(timespec="minutes"),
@@ -208,6 +237,7 @@ def main():
         "reach_delta": reach_t - pr if pr is not None else None,
         "reels_delta": len(reels) - reels_prev if reels_prev is not None else None,
         "dm_count": len(dms) if dms is not None else None,
+        "wait": wait,
         "comments_total": sum(r["comments"] for r in reels),
         "follows_at": follows.get("taken_at", ""),
         "norms": norms,
@@ -218,6 +248,7 @@ def main():
         "voice": voice,
         "speed": speed,
         "day": day,
+        "split": snap.get("split"), "split24": split24,
         "warn": WARN,
     }
     # пишем во временный файл и подменяем: страница никогда не увидит полфайла
@@ -248,6 +279,47 @@ DEMAND_UI = [  # ключ, название, пояснение
     ("tried", "Уже пробуют сами", "ушли, запустили, сейчас в переменах"),
     ("offer", "Зовут в дело", "работа, партнерство, подкаст, проект, «возьми в команду»"),
 ]
+
+
+LINK = re.compile(r"(https?://|www\.)\S+", re.I)
+
+
+def build_wait(snap, me):
+    """Переписки, где последнее слово не за автором: кому надо ответить. None, если директ не собрался."""
+    if snap.get("dm_error") or not me:
+        return None
+    items, silent = [], 0
+    for c in snap.get("conversations", []):
+        names = {p.get("id"): p.get("username") for p in (c.get("participants") or {}).get("data", [])}
+        # API отдает от новых к старым; разворачиваем до сортировки, чтобы при равной секунде новее оставалось позже
+        ms = sorted(reversed((c.get("messages") or {}).get("data", [])), key=lambda m: m["created_time"])
+        for m in ms:
+            f = m.get("from") or {}
+            if not f.get("username") and names.get(f.get("id")):
+                m["from"] = {**f, "username": names[f.get("id")]}
+        if not ms or (ms[-1].get("from") or {}).get("username") == me:
+            continue
+        run = []
+        for m in reversed(ms):
+            if (m.get("from") or {}).get("username") == me:
+                break
+            run.append(m)
+        run.reverse()
+        text = " ".join((m.get("message") or "").strip() for m in run)
+        text = re.sub(r"\s+", " ", LINK.sub("[ссылка]", text)).strip()
+        if not text:
+            silent += 1  # репост, фото, стикер: отвечать обычно не нужно
+            continue
+        user = (run[-1].get("from") or {}).get("username") or ""
+        items.append({
+            "user": user,
+            "t": datetime.strptime(run[-1]["created_time"], "%Y-%m-%dT%H:%M:%S%z").astimezone(TZ).isoformat(timespec="minutes"),
+            "n": len(run),
+            "reply": len(run) < len(ms),  # человек отвечает на сообщение автора (или на автоприветствие)
+            "text": text[:300],
+        })
+    items.sort(key=lambda x: x["t"], reverse=True)
+    return {"items": items, "silent": silent}
 
 
 def build_voice(snap, vtags, now, tags):
@@ -461,6 +533,35 @@ def build_day():
     if a is not None and b is not None:
         d["prev"] = round(b - a)
     return d
+
+
+def build_split24():
+    """Просмотры новым и подписчикам ровно за последние 24 часа: разница накопленных цифр ("s" в истории).
+    None, пока нет записи суточной давности или ответ Инстаграма был неполный: страница покажет долю
+    за двое суток Инстаграма из снимка."""
+    rows = []
+    hp = IG / "views-history.jsonl"
+    for line in (hp.read_text().splitlines() if hp.exists() else []):
+        try:
+            row = json.loads(line)
+            if row.get("s"):
+                rows.append((datetime.fromisoformat(row["t"]).replace(tzinfo=TZ), row["s"]))
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue
+    if not rows:
+        return None
+    t1, now_s = rows[-1]
+    t0, old_s = min(rows, key=lambda r: abs(r[0] - (t1 - timedelta(hours=24))))
+    if abs(t0 - (t1 - timedelta(hours=24))) > timedelta(hours=1) or len(now_s) < 2:
+        return None
+    out = [0, 0]
+    for day, v in now_s.items():
+        began = datetime.fromisoformat(day).replace(tzinfo=ZoneInfo("America/Los_Angeles"))
+        if day not in old_s and began < t0 - timedelta(hours=2):
+            return None  # сутки уже шли, а записи о них нет: вычитать не из чего
+        was = old_s.get(day, [0, 0])
+        out = [out[0] + v[0] - was[0], out[1] + v[1] - was[1]]
+    return {"new": out[0], "fol": out[1]} if min(out) >= 0 and sum(out) else None
 
 
 def plural(n, one, few, many):

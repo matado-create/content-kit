@@ -3,7 +3,9 @@
 
 Инстаграм отдает только текущий итог, поэтому без этого файла скорость набора не посчитать.
 Строка: {"t": время, "r": {код: [просмотры, охват, лайки, сохранения, пересылки, комментарии]},
-"x": {код: все показатели}, "f": подписчики}. Тот же снимок дважды не пишется.
+"x": {код: все показатели}, "f": подписчики,
+"s": {сутки Инстаграма: [просмотры новым, подписчикам] накопленно по всем рилсам аккаунта}}.
+Доля новых за любой отрезок считается разницей записей. Тот же снимок дважды не пишется.
 """
 import glob
 import json
@@ -12,7 +14,8 @@ from conf import DATA
 OUT = DATA / "views-history.jsonl"
 
 snap = json.load(open(sorted(glob.glob(str(DATA / "20*.json")))[-1]))
-row = {"t": snap["taken_at"][:16], "r": {}, "x": {}, "f": (snap.get("profile") or {}).get("followers_count")}
+row = {"t": snap["taken_at"][:16], "r": {}, "x": {}, "f": (snap.get("profile") or {}).get("followers_count"),
+       "s": (snap.get("split") or {}).get("days")}
 for m in snap.get("media", []):
     if m.get("media_type") != "VIDEO":
         continue

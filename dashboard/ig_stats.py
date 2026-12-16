@@ -11,7 +11,8 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from conf import DATA as OUT, TZ
 
@@ -66,6 +67,34 @@ def media_insights(mid):
     return out
 
 
+def account_split():
+    """Просмотры рилсов всего аккаунта: новые и подписчики, накопленно за текущие и прошлые сутки Инстаграма.
+    Его сутки начинаются в полночь по Калифорнии, произвольный отрезок API не режет:
+    в ответ попадают сутки, начавшиеся внутри отрезка. Поэтому каждые полчаса пишем накопленное по суткам
+    ("days"), а любой отрезок считается разницей записей в views-history.jsonl.
+    По отдельному ролику API этого не дает, см. bs_split.py."""
+    la = ZoneInfo("America/Los_Angeles")
+    now = datetime.now(la)
+    days = {}
+    for back in (0, 1):
+        a = (now - timedelta(days=back)).replace(hour=0, minute=0, second=0, microsecond=0)
+        r = get(f"{USER}/insights", metric="views", period="day", metric_type="total_value",
+                breakdown="media_product_type,follow_type",
+                since=int(a.timestamp()), until=min(int(a.timestamp()) + 82800, int(now.timestamp())))
+        v = [0, 0]  # новые, подписчики
+        try:
+            for x in r["data"][0]["total_value"]["breakdowns"][0]["results"]:
+                kind, who = x["dimension_values"]
+                if kind == "REEL" and who in ("NON_FOLLOWER", "FOLLOWER"):
+                    v[who == "FOLLOWER"] += x["value"]
+        except (KeyError, IndexError):
+            continue
+        days[f"{a:%Y-%m-%d}"] = v
+    if not days:
+        return None  # дашборд просто не покажет деление
+    return {"new": sum(v[0] for v in days.values()), "fol": sum(v[1] for v in days.values()), "days": days}
+
+
 def save_thumb(m):
     """Обложка ролика для дашборда, уменьшенная. Ссылка Инстаграма через дни протухает,
     поэтому храним файл у себя (data/th/<код>.jpg). Нужен ffmpeg; без него страница работает без обложек.
@@ -92,8 +121,9 @@ def save_thumb(m):
 def snapshot(prev=None):
     snap = {"taken_at": datetime.now(TZ).replace(tzinfo=None).isoformat(timespec="seconds")}
     snap["profile"] = get(USER, fields="username,followers_count,follows_count,media_count")
+    snap["split"] = account_split()
     media, err = get_all(f"{USER}/media",
-                         fields="id,caption,media_type,timestamp,permalink,like_count,comments_count,thumbnail_url")
+                         fields="id,caption,media_type,timestamp,permalink,like_count,comments_count,thumbnail_url,is_shared_to_feed")
     snap["media_error"] = err
     old = {x["id"]: x.get("insights", {}) for x in (prev or {}).get("media", [])}
     for n, m in enumerate(media):

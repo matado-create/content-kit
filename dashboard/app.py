@@ -75,9 +75,9 @@ def save_tags(d):
                 dur = 0
             if 0 < dur <= 3600:
                 rec["dur"] = dur
-            if was.get("off"):
-                rec["off"] = True
-            tags[code] = {k: v for k, v in rec.items() if v}
+            if isinstance(was.get("off"), bool):  # пометка «не в счет» или возврат пробного переживает правку
+                rec["off"] = was["off"]
+            tags[code] = {k: v for k, v in rec.items() if v or k == "off"}
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(tags, ensure_ascii=False, indent=1), encoding="utf-8")
         tmp.replace(path)

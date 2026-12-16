@@ -98,6 +98,7 @@ section{padding:34px 0;border-top:1px solid var(--line);scroll-margin-top:56px}
 .pulse .pd{font-size:14px;white-space:nowrap;font-weight:var(--w2);color:var(--green);margin-top:4px}
 .pulse .pd.neg{color:var(--orange)}
 .pulse .pv.up{color:var(--green)}.pulse .pv.down{color:var(--orange)}
+.pulse .pl b{font-weight:var(--w2)}.pulse .pl b.up{color:var(--green)}.pulse .pl b.down{color:var(--orange)}
 .pulse .pd.wait{color:var(--t3);font-weight:400;font-size:13px;white-space:normal}
 @media (max-width:900px){.pulse{grid-template-columns:1fr 1fr;gap:18px 20px}.pulse>div:last-child{grid-column:1/-1}.pulse .pv{font-size:30px}.pulse .pd{font-size:14px}}
 .stale{margin-bottom:18px;padding:10px 14px;border-radius:8px;background:var(--orange-dim);color:var(--t1);font-size:13px}
@@ -122,6 +123,12 @@ h2{font-size:14px;color:var(--t1)}
 .selr{font-size:15px;color:var(--t2);margin-bottom:22px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
 .selr b{color:var(--t1);font-size:18px;font-weight:700}
 .selr a{color:var(--blue);font-size:12px}
+.who2{max-width:560px;margin:-10px 0 24px;font-size:13px;color:var(--t2)}
+.who2 b{color:var(--t1);font-weight:700}
+.w2l{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.w2b{height:8px;border-radius:4px;background:var(--band);overflow:hidden;margin:6px 0}
+.w2b i{display:block;height:100%;background:var(--blue)}
+.w2d{font-size:12px;color:var(--t3)}
 .pod{margin-top:34px}
 .pod-wrap{overflow-x:auto}
 .podt{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
@@ -261,7 +268,7 @@ tr.ed td{background:var(--raise);white-space:normal;text-align:left;cursor:defau
 .sp-lead{font-size:13px;color:var(--t2);margin:0 0 14px;max-width:760px}
 .sp-hint{display:none;font-size:11px;color:var(--t3);margin:0 0 6px}
 .sp-wrap{overflow-x:auto}
-table.sp{display:table;border-collapse:collapse;width:100%;min-width:860px;font-size:13px;table-layout:fixed}
+table.sp{display:table;border-collapse:collapse;width:100%;min-width:950px;font-size:13px;table-layout:fixed}
 table.sp th{font-weight:var(--w1);color:var(--t3);font-size:12px;text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 table.sp td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 table.sp th:first-child,table.sp td:first-child{width:230px;text-align:left}
@@ -288,6 +295,7 @@ table.sp tr.sel td{background:var(--blue-dim)}table.sp tr.sel td:first-child{box
 .sp td.na{color:var(--t4)}
 .sp td.tot,.sp td.now{border-left:1px solid var(--line)}
 .sp tr.med td{color:var(--t3);font-size:12px;border-bottom:0}
+.sp-tg{all:unset;cursor:pointer;color:var(--blue);font-size:13px;padding:6px 0}.sp-tg:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .sp tr.tot-row td:first-child,.sp tr.tot-row td.now .v{color:var(--t1);font-weight:var(--w2);font-size:14px}
 .sp-note{font-size:12px;color:var(--t3);margin:8px 0 0;max-width:760px}
 .sp-chart{margin-top:28px}
@@ -297,7 +305,7 @@ table.sp tr.sel td{background:var(--blue-dim)}table.sp tr.sel td:first-child{box
 #spCh text{font-size:11px;fill:var(--t3)}
 @media (max-width:700px){
  .sp-hint{display:block}
- table.sp{min-width:830px}
+ table.sp{min-width:920px}
  table.sp th:first-child,table.sp td:first-child{width:150px;position:sticky;left:0;background:var(--bg);z-index:1;padding-right:10px;box-shadow:6px 0 8px -6px rgba(0,0,0,.4)}
  table.sp tr.sel td:first-child{background:var(--bg)}
  .sp .nm{font-size:12px}.sp .thb{width:22px;height:39px}
@@ -333,6 +341,12 @@ table.sp tr.sel td{background:var(--blue-dim)}table.sp tr.sel td:first-child{box
 .prow .tx{font-size:13px;color:var(--t2);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .ppl .pmore summary{cursor:pointer;color:var(--blue);font-size:13px;padding:12px 0;border-top:1px solid var(--line)}
 .ppl .pmore[open] summary{color:var(--t2)}
+.wrow{grid-template-columns:200px minmax(0,1fr) auto;align-items:start}
+.wrow .tx{-webkit-line-clamp:2}
+.wrow .rep{font-size:13px;color:var(--blue);text-decoration:none;white-space:nowrap;padding-top:1px}
+.wrow .rep:hover{text-decoration:underline}
+.wclose{display:block;padding:12px 0;border-top:1px solid var(--line)}
+@media (max-width:700px){.prow.wrow{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.wrow .who{grid-column:1/-1}.wrow .rep{padding:10px 0 10px 12px;margin:-10px 0}.wrow .who a{display:inline-block;padding:6px 0;margin:-6px 0}}
 .pains{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px;max-width:1040px}
 .pains li{font-size:14px;color:var(--t1);padding:6px 0;border-top:1px solid var(--line)}
 
@@ -384,7 +398,7 @@ table.sp tr.sel td{background:var(--blue-dim)}table.sp tr.sel td:first-child{box
   .top{height:44px;padding:0 12px}
   .top .upd{display:none}
   .mnav{min-width:0;overflow-x:auto;scrollbar-width:none}.mnav::-webkit-scrollbar{display:none}
-  .mnav a{padding:5px 7px;font-size:13px}
+  .mnav a{padding:5px 4px;font-size:12px}
   .thm .tl{display:none}
   .page{padding:14px 16px 30px}
   section{padding:26px 0}
@@ -436,6 +450,7 @@ table.sp tr.sel td{background:var(--blue-dim)}table.sp tr.sel td:first-child{box
   <nav class="nav">
     <a href="#skorost" class="on">Скорость набора</a>
     <a href="#roliki">Ролики <span class="cnt num" id="cntReels"></span></a>
+    <a href="#zhdut">Ждут ответа <span class="cnt new num" id="cntWait"></span></a>
     <a href="#spros">Спрос <span class="cnt num" id="cntSpros"></span></a>
     <a href="#golos">Голос аудитории <span class="cnt new num" id="cntVoice"></span></a>
   </nav>
@@ -448,7 +463,7 @@ table.sp tr.sel td{background:var(--blue-dim)}table.sp tr.sel td:first-child{box
   <header class="top">
     <div class="crumb">Ролики<span>/</span><b></b></div>
     <nav class="mnav" aria-label="Разделы">
-      <a href="#skorost" class="on">Скорость</a><a href="#roliki">Ролики</a><a href="#spros">Спрос</a><a href="#golos">Голос</a>
+      <a href="#skorost" class="on">Скорость</a><a href="#roliki">Ролики</a><a href="#zhdut">Директ</a><a href="#spros">Спрос</a><a href="#golos">Голос</a>
     </nav>
     <div class="topr"><div class="upd num" id="upd"></div><button type="button" class="thm" id="thm" aria-label="Сменить тему"></button></div>
   </header>
@@ -461,7 +476,7 @@ table.sp tr.sel td{background:var(--blue-dim)}table.sp tr.sel td:first-child{box
     <div><div class="pv" id="pHour"></div><div class="pl">просмотров в час сейчас</div><div class="pd" id="pHourD"></div></div>
     <div><div class="pv" id="pViews"></div><div class="pl">просмотров роликов</div><div class="pd" id="pViewsD"></div></div>
     <div><div class="pv" id="pReach"></div><div class="pl">охват, сумма по роликам</div><div class="pd" id="pReachD"></div></div>
-    <div><div class="pv" id="pDay"></div><div class="pl" id="pDayL"></div><div class="pd" id="pDayD"></div></div>
+    <div><div class="pv" id="pDay"></div><div class="pl" id="pDayL"></div><div class="pd" id="pDayD"></div><div class="pl" id="pDayS"></div></div>
   </div>
 
   <!-- 1. Скорость набора -->
@@ -469,11 +484,11 @@ table.sp tr.sel td{background:var(--blue-dim)}table.sp tr.sel td:first-child{box
     <div class="h2row"><h2>Скорость набора просмотров</h2><span class="cap num" id="spCap"></span></div>
     <p class="sp-hint">таблица листается вбок →</p>
     <div class="sp-wrap"><table class="sp">
-      <thead><tr><th>Ролик</th><th>1-й день</th><th>2-й день</th><th>3-й день</th><th>4-й день</th><th>5-й и дальше</th><th>Всего</th><th>Сейчас, в час</th></tr></thead>
+      <thead><tr><th>Ролик</th><th>1-й день</th><th>2-й день</th><th>3-й день</th><th>4-й день</th><th>5-й и дальше</th><th>Всего</th><th>Из них новым</th><th>Сейчас, в час</th></tr></thead>
       <tbody id="spBody"></tbody>
     </table></div>
     <div class="offl" id="offBox" hidden></div>
-    <p class="sp-note"><span class="up">Зеленый</span>: в 1,5 раза и больше быстрее обычного. <span class="down">Оранжевый</span>: в 1,5 раза и больше медленнее. «· 11 ч»: день еще идет, сравниваем с обычным за те же часы. «Еще рано»: сравнивать пока не с чем.</p>
+    <p class="sp-note"><span class="up">Зеленый</span>: в 1,5 раза и больше быстрее обычного. <span class="down">Оранжевый</span>: в 1,5 раза и больше медленнее. «· 11 ч»: день еще идет, сравниваем с обычным за те же часы. «Еще рано»: сравнивать пока не с чем. «Из них новым»: просмотры тех, кто на тебя не подписан<span id="spSplitAt"></span>. Meta отдает их с отставанием на несколько часов, поэтому они чуть меньше, чем «Всего».</p>
     <div class="sp-chart">
       <h3 id="spChT"></h3>
       <div class="sp-leg"><span><i style="border-color:var(--blue)"></i>этот ролик</span><span><i style="border-color:var(--t3);border-top-style:dashed"></i>обычно</span><span>шкала по 10 раз: 100, 1 тыс., 10 тыс.</span></div>
@@ -498,6 +513,7 @@ table.sp tr.sel td{background:var(--blue-dim)}table.sp tr.sel td:first-child{box
     </div>
     <div class="strip" id="strip" role="listbox" aria-label="Ролики"></div>
     <div class="selr" id="selr"></div>
+    <div class="who2 num" id="who2" hidden></div>
     <div class="edbox" id="edBox"></div>
     <div class="ov">
       <div class="sig">
@@ -520,6 +536,12 @@ table.sp tr.sel td{background:var(--blue-dim)}table.sp tr.sel td:first-child{box
       <div class="pod-wrap"><table class="podt num"><thead><tr><th rowspan="2">Подача</th><th rowspan="2">Роликов</th><th>Приводит незнакомцев</th><th>Делает подписчиками</th><th colspan="3" class="grp">Задевает тех, кто смотрит</th><th rowspan="2">Цели выполнены</th></tr>
       <tr><th><small>охват</small></th><th><small>подписки от охвата</small></th><th><small>сохраняют</small></th><th><small>пересылают</small></th><th><small>комментируют</small></th></tr></thead><tbody id="podBody"></tbody></table></div>
     </div>
+  </section>
+
+  <!-- 4б. Ждут ответа в директе -->
+  <section id="zhdut" hidden>
+    <div class="h2row"><h2>Ждут ответа в директе</h2><span class="cap num" id="waitCap"></span></div>
+    <div class="ppl" id="wait"></div>
   </section>
 
   <!-- 5. Спрос -->
@@ -681,7 +703,18 @@ function renderSel(){
     <button type="button" class="tge${r.topic===NO?' need':''}">${r.topic===NO?'разметить':'изменить'}</button>
     <a href="${esc(r.url)}" target="_blank" rel="noopener">открыть в Инстаграме</a>`;
   el.querySelector('.tge').onclick=()=>openEdit(r.id);
+  // кто смотрел: новые и подписчики, ниже доля новых по дням (последний снимок каждого дня)
+  const s=splitOf(r),w=$('who2');w.hidden=!s;if(!s)return;
+  const days={};r.split.forEach(x=>{days[x[0].slice(0,10)]=x});
+  const dl=Object.values(days).slice(-7);
+  w.innerHTML=`<div class="w2l"><span>новым <b>${thou(s.n)}</b> · ${s.p}%</span><span>подписчикам <b>${thou(s.f)}</b> · ${100-s.p}%</span></div>
+    <div class="w2b" role="img" aria-label="Новым ${s.p}%, подписчикам ${100-s.p}%"><i style="width:${s.p}%"></i></div>
+    <div class="w2d">${dl.length>1?`доля новых по дням: ${dl.map(x=>`${x[0].slice(8,10)}.${x[0].slice(5,7)} ${Math.round(100*x[1]/(x[1]+x[2]))}%`).join(', ')}`:`просмотры, снято ${dt(s.at)}, отстают на несколько часов`}</div>`;
 }
+// доля новых: от половины зеленая, меньше половины оранжевая
+const newCls=p=>p>=50?'up':'down';
+// последний снимок деления ролика: {новым, подписчикам, доля новых в %, когда снято}
+function splitOf(r){const x=(r&&r.split||[]).slice(-1)[0];return x&&x[1]+x[2]?{n:x[1],f:x[2],p:Math.round(100*x[1]/(x[1]+x[2])),at:x[0]}:null}
 // разметка ролика: форма под строкой ролика, сохранение на сервер, пересборка
 function openEdit(id){
   const r=reelOf(id),NO='не размечено',box=$('edBox');
@@ -759,8 +792,8 @@ function goto(k){
 }
 
 // скорость набора: данные D.speed = [{id,nm,pub,th,url,age,views,pts:[[часы,просмотры]],ph,base}]
-let spSel=null;
-// ролики «не в счет» (пробные, перемонтажи): нет в таблицах и в среднем, вернуть можно под таблицей скорости
+let spSel=null,spAll=false;const SP_TOP=8;  // в таблице 8 самых новых, остальные свернуты
+// ролики «не в счет» (пробные, перемонтажи): их нет нигде в статистике
 const PEND={};let offErr='',offQ=Promise.resolve();
 const isOff=r=>r.id in PEND?PEND[r.id]:!!r.off;
 function setOff(id,off){
@@ -775,9 +808,8 @@ function setOff(id,off){
   function show(){reload(D)}
 }
 function renderOff(){
-  const O=(D.speed||[]).filter(isOff),box=$('offBox');box.hidden=!O.length&&!offErr;
-  box.innerHTML=(O.length?`Не в счет: ${O.length} ${plural(O.length,'ролик','ролика','роликов')}. Их нет в таблицах и в «обычно».<ul>${O.map(r=>`<li><span>${esc(r.nm)}</span><span class="num">${thou(r.views)}</span><button type="button" data-id="${esc(r.id)}" aria-label="Вернуть ${esc(r.nm)} в таблицы">вернуть</button></li>`).join('')}</ul>`:'')+(offErr?`<p class="err" role="alert">${esc(offErr)}</p>`:'');
-  box.querySelectorAll('button').forEach(b=>b.onclick=()=>setOff(b.dataset.id,false));
+  // пробные и убранные ролики не показываем вовсе: вернуть можно пометкой off:false в tags-edit.json
+  const box=$('offBox');box.hidden=!offErr;box.innerHTML=offErr?`<p class="err" role="alert">${esc(offErr)}</p>`:'';
 }
 function renderSpeed(){
   renderOff();
@@ -795,17 +827,24 @@ function renderSpeed(){
   // «сейчас, в час» против того же отрезка ровно сутки назад: рост зеленый, падение оранжевое, как в верхней строке
   const vsY=(n,y)=>{if(n==null||!y)return '';const d=Math.round((n/y-1)*100);return `<span class="x ${d>0?'up':d<0?'down':'mid'}">${d>0?'+':d<0?'−':''}${Math.abs(d)}%</span>`};
   const cell=(v,u,note)=>{const x=u?v/u:null;return `<td class="c ${cls(x)}"><span class="v">+${thou(v)}</span><span class="x ${cls(x)}">${x!=null?fx(x):'еще рано'}${note||''}</span></td>`};
+  const newCell=id=>{const s=splitOf((D.reels||[]).find(x=>x.id===id));return s?`<td><span class="v">${thou(s.n)}</span><span class="x ${newCls(s.p)}">${s.p}%</span></td>`:'<td class="na">—</td>'};
+  const hid=spAll?[]:R.filter((r,i)=>i>=SP_TOP&&r.id!==spSel),hidS=new Set(hid);
   const rows=R.map(r=>{
     const cells=COLS.map(([a,b])=>{
       if(r.age<=a)return '<td class="na">—</td>';
       const e=Math.min(b,r.age);return cell(at(r,e)-at(r,a),uinc(r,a,e),r.age<b?` · ${Math.max(1,Math.floor(r.age-a))} ч`:'')});
     const ut=uinc(r,0,r.age),xt=ut&&r.views!=null?r.views/ut:null;
     return `<tr class="pick${r.id===spSel?' sel':''}" data-id="${esc(r.id)}" tabindex="0"><td><div class="rw">${r.th?`<a class="thb" href="${esc(r.url)}" target="_blank" rel="noopener" title="Открыть ролик в Инстаграме"><img src="${esc(r.th)}" alt="" loading="lazy" width="27" height="48"></a>`:''}<span class="nm">${esc(r.nm)}<small>${esc(r.pub)}</small></span><button type="button" class="offb" title="Убрать из таблиц и из среднего" aria-label="Убрать ${esc(r.nm)} из таблиц и из среднего"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></div></td>
-    ${cells.join('')}<td class="tot"><span class="v">${r.views!=null?thou(r.views):'—'}</span><span class="x ${cls(xt)}">${xt!=null?fx(xt):''}</span></td><td class="now"><span class="v">${r.ph!=null?thou(r.ph):'—'}</span>${vsY(r.ph,r.ph_y)}</td></tr>`});
+    ${cells.join('')}<td class="tot"><span class="v">${r.views!=null?thou(r.views):'—'}</span><span class="x ${cls(xt)}">${xt!=null?fx(xt):''}</span></td>${newCell(r.id)}<td class="now"><span class="v">${r.ph!=null?thou(r.ph):'—'}</span>${vsY(r.ph,r.ph_y)}</td></tr>`}).filter((x,i)=>!hidS.has(R[i]));
+  const nMore=R.length-SP_TOP;
+  if(nMore>0){const hPh=hid.reduce((a,o)=>a+(o.ph||0),0),lbl=spAll?'Свернуть ▴':`Показать еще ${nMore} ${plural(nMore,'ролик','ролика','роликов')} ▾`;
+    rows.splice(SP_TOP,0,`<tr class="med sp-more"><td><button type="button" class="sp-tg" aria-expanded="${spAll}">${lbl}</button></td>${COLS.map(()=>'<td></td>').join('')}<td></td><td></td><td class="now">${spAll?'':`<span class="v">+${thou(hPh)}</span><span class="x">в час</span>`}</td></tr>`)}
   const sumNow=ALL.reduce((a,o)=>a+(o.ph||0),0),both=ALL.filter(o=>o.ph!=null&&o.ph_y!=null);
   const sN=both.reduce((a,o)=>a+o.ph,0),sY=both.reduce((a,o)=>a+o.ph_y,0);
-  $('spBody').innerHTML=rows.join('')+`<tr class="med tot-row"><td>${ALL.some(isOff)?'Всего, с убранными':'Всего'}</td>${COLS.map(()=>'<td></td>').join('')}<td></td><td class="now"><span class="v">${thou(sumNow)}</span>${vsY(sN,sY)}</td></tr>`;
+  $('spBody').innerHTML=rows.join('')+`<tr class="med tot-row"><td>Всего</td>${COLS.map(()=>'<td></td>').join('')}<td></td><td></td><td class="now"><span class="v">${thou(sumNow)}</span>${vsY(sN,sY)}</td></tr>`;
+  const tg=$('spBody').querySelector('.sp-tg');if(tg)tg.onclick=()=>{spAll=!spAll;renderSpeed()};
   $('spCap').textContent=`цифры на ${D.updated}`;
+  const sAt=(D.reels||[]).map(x=>(splitOf(x)||{}).at).filter(Boolean).sort().pop();$('spSplitAt').textContent=sAt?`, снято ${dt(sAt)}`:'';
   $('spBody').querySelectorAll('.offb').forEach(b=>{b.onclick=e=>{e.stopPropagation();setOff(b.closest('tr').dataset.id,true)};b.onkeydown=e=>e.stopPropagation()});
   $('spBody').querySelectorAll('tr.pick').forEach(tr=>{const go=()=>{const w=document.querySelector('.sp-wrap'),sl=w.scrollLeft;spSel=tr.dataset.id;renderSpeed();w.scrollLeft=sl;
     const nr=$('spBody').querySelector(`tr[data-id="${CSS.escape(spSel)}"]`);if(nr)nr.focus({preventScroll:true});
@@ -858,6 +897,7 @@ function renderStatic(){
   $('pDayL').textContent=dy&&dy.h<23.5?`просмотров за ${Math.round(dy.h)} ч`:'просмотров за сутки';
   if(dy&&dy.prev){const d=Math.round((dy.v/dy.prev-1)*100);$('pDayD').textContent=`${d>=0?'+':'−'}${Math.abs(d)}% ко\u00a0вчера`;$('pDayD').className='pd'+(d<0?' neg':'');$('pDay').className='pv'+(d>0?' up':d<0?' down':'')}
   else{$('pDay').className='pv';$('pDayD').textContent=dy?`сравнение будет с ${dy.prev_from.replace(' ','\u00a0')}`:'';$('pDayD').className='pd wait'}
+  const ds=D.split24||D.split,dp=ds&&ds.new+ds.fol?Math.round(100*ds.new/(ds.new+ds.fol)):null;$('pDayS').innerHTML=dp!=null?`новым людям <b class="${newCls(dp)}">${dp}%</b>`:'';$('pDayS').title=D.split24?'По всем рилсам аккаунта за последние 24 часа':'По всем рилсам аккаунта за вчера и сегодня: точный счет за 24 часа включится, когда накопятся сутки записей';
   $('pAt').textContent=D.updated||'—';
   $('sfDm').textContent=D.dm_count!=null?`${thou(D.dm_count)} ${plural(D.dm_count,'переписка','переписки','переписок')} в директе`:'';
 
@@ -866,6 +906,8 @@ function renderStatic(){
   const su=ageMin(D.updated_iso),sf=ageMin(D.follows_at),warn=[...(D.warn||[])];
   if(su!=null&&su>75)warn.unshift(`Данные не обновлялись ${age(su/60)}: последний снимок ${D.updated}. Сбор встал (ключ API или сервер), цифры ниже старые.`);
   if(sf!=null&&sf>72*60)warn.push(`Подписки по роликам сняты ${dt(D.follows_at)}: обнови data/follows.json.`);
+  const sAt=(D.reels||[]).map(x=>(splitOf(x)||{}).at).filter(Boolean).sort().pop(),sg=ageMin(sAt);
+  if(sg!=null&&sg>72*60)warn.push(`Новые и подписчики по роликам сняты ${dt(sAt)}: обнови их через bs_split.py.`);
   $('stale').hidden=!warn.length;$('stale').textContent=warn.join(' ');
   $('moreList').innerHTML=(V.insights||[]).map(x=>`<li><a href="#${esc(x.go||'golos')}"><span>${esc(x.text)}</span><span class="go">${x.go==='spros'?'спрос':'голос'}</span></a></li>`).join('');
 
@@ -888,6 +930,22 @@ function renderStatic(){
   }else{
     $('voice').innerHTML='<p class="blank">Разметки комментариев пока нет.</p>';
   }
+
+  // ждут ответа в директе
+  const WT=D.wait,WI=(WT&&WT.items)||[];$('cntWait').textContent=WI.length||'';
+  const noDm=D.dm_count==null;$('zhdut').hidden=noDm;document.querySelectorAll('a[href="#zhdut"]').forEach(a=>a.style.display=noDm?'none':'');
+  const wDay=x=>new Date(x.toLocaleDateString('en-CA')),wNow=new Date();
+  const wWhen=iso=>{const d=new Date(iso),hm=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),k=Math.round((wDay(wNow)-wDay(d))/864e5);
+    return (k<1?'сегодня':k<2?'вчера':d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'}))+', '+hm};
+  const wrow=w=>`<div class="prow wrow">
+  <div class="who"><a href="https://instagram.com/${encodeURIComponent(w.user)}" target="_blank" rel="noopener noreferrer">@${esc(w.user)}</a><small>${wWhen(w.t)}${w.n>1?' · '+w.n+NB+'сообщ.':''}${w.reply?' · ответ тебе':''}</small></div>
+  <div class="tx">${esc(w.text)}</div>
+  <a class="rep" href="https://ig.me/m/${encodeURIComponent(w.user)}" target="_blank" rel="noopener noreferrer">Ответить</a></div>`;
+  $('waitCap').textContent=WT?`новые сверху, обновляется каждые 30 минут${WT.silent?`; ${thou(WT.silent)} ${plural(WT.silent,'переписка','переписки','переписок')} без текста (репост, фото, стикер) не показаны`:''}`:'';
+  const wTop=WI.slice(0,10),wRest=WI.slice(10);
+  $('wait').innerHTML=!WT?'<p class="blank">Директ в этот раз не собрался, список появится при следующем обновлении.</p>'
+    :!WI.length?'<p class="blank">Все отвечено.</p>'
+    :wTop.map(wrow).join('')+(wRest.length?`<details class="pmore" ontoggle="this.firstElementChild.textContent=this.open?'Свернуть':'Еще ${thou(wRest.length)}'"><summary>Еще ${thou(wRest.length)}</summary>${wRest.map(wrow).join('')}<a class="rep wclose" href="#zhdut" onclick="this.parentNode.open=false">Свернуть</a></details>`:'');
 
   // спрос
   const DM=V.demand||[],PP=V.people||[],TY={help:'просит помощи',how:'спрашивает, как начать',offer:'зовет в дело'};
@@ -957,7 +1015,7 @@ fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status
   const links=[...document.querySelectorAll('.nav a,.mnav a')];
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const id=e.target.id;
     links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));}}),{rootMargin:'-45% 0px -50% 0px'});
-  ['skorost','roliki','spros','golos','ludi'].forEach(id=>io.observe($(id)));
+  ['skorost','roliki','zhdut','spros','golos','ludi'].forEach(id=>io.observe($(id)));
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{renderChart();renderSpeed()},120)});
 
   // автообновление: раз в минуту и при возврате на вкладку смотрим, не собран ли новый data.json
