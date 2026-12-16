@@ -133,4 +133,9 @@ with open(DATA / "split-history.jsonl", "w", encoding="utf-8") as f:
                 row[f"demo{n:04d}"] = [new, v - new]
         f.write(json.dumps({"t": local(now - timedelta(hours=h)), "r": row}) + "\n")
 put("tags-edit.json", tags)
+# возраст и пол (audience.py): кто видел ролики за месяц и подписчики
+AGES = ["18-24", "25-34", "35-44", "45-54", "55-64", "65+"]
+put("audience.json", {"at": local(now), **{k: [[a, g, round(n * w * (m if g == "M" else 1 - m if g == "F" else .3))]
+    for a, w in zip(AGES, ws) for g in "MFU"] for k, n, m, ws in (
+    ("reached", 48000, .62, (.14, .34, .28, .14, .07, .03)), ("followers", 1240, .55, (.08, .26, .33, .2, .09, .04)))}})
 put("follows.json", {"taken_at": now.isoformat(), "rows": follows})

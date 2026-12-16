@@ -248,6 +248,7 @@ def main():
         "fresh": [r["id"] for r in fresh],
         "head": head, "edit": edit, "why": why, "focus": focus,
         "voice": voice,
+        "audience": load(IG / "audience.json", {}),  # возраст и пол: кто видел за месяц и подписчики (audience.py)
         "speed": speed,
         "pins": (edits or {}).get("_pins") or {},  # ролик → место, куда перетащили строку
         "day": day,

@@ -316,6 +316,11 @@ table.sp tr.sel td{background:var(--blue-dim)}table.sp tr.sel td:first-child{box
  .sp .rw{gap:6px}.offb{width:32px;height:44px;margin-right:-8px}.offl button{height:40px}}
 /* голос */
 .voice{display:grid;gap:0}
+.aud{max-width:640px}
+.aud table{border-collapse:separate;border-spacing:3px;width:100%;font-size:14px}
+.aud th{font-weight:var(--w1);color:var(--t3);font-size:12px;padding:4px 2px;text-align:center}.aud th.g{color:var(--t1);font-size:13px;font-weight:var(--w2);border-bottom:1px solid var(--line)}
+.aud td{text-align:center;height:40px;border-radius:6px;font-weight:var(--w2);font-variant-numeric:tabular-nums}.aud td.a{color:var(--t3);font-weight:var(--w1);text-align:left;width:56px}
+.aud .sub{font-size:12px;color:var(--t3);margin:0 0 10px}
 .vrow{display:grid;grid-template-columns:200px minmax(0,1fr) 250px;gap:24px;padding:13px 0;border-top:1px solid var(--line);align-items:start}
 .vrow:first-child{border-top:0}
 .vrow .gn{color:var(--t1);display:flex;justify-content:space-between;gap:10px}
@@ -457,6 +462,7 @@ table.sp tr.sel td{background:var(--blue-dim)}table.sp tr.sel td:first-child{box
     <a href="#zhdut">Ждут ответа <span class="cnt new num" id="cntWait"></span></a>
     <a href="#spros">Спрос <span class="cnt num" id="cntSpros"></span></a>
     <a href="#golos">Голос аудитории <span class="cnt new num" id="cntVoice"></span></a>
+    <a href="#auditoriya">Аудитория</a>
   </nav>
   <div class="side-foot">
     <div class="num" id="sfDm"></div>
@@ -467,7 +473,7 @@ table.sp tr.sel td{background:var(--blue-dim)}table.sp tr.sel td:first-child{box
   <header class="top">
     <div class="crumb">Ролики<span>/</span><b></b></div>
     <nav class="mnav" aria-label="Разделы">
-      <a href="#skorost" class="on">Скорость</a><a href="#roliki">Ролики</a><a href="#zhdut">Директ</a><a href="#spros">Спрос</a><a href="#golos">Голос</a>
+      <a href="#skorost" class="on">Скорость</a><a href="#roliki">Ролики</a><a href="#zhdut">Директ</a><a href="#spros">Спрос</a><a href="#golos">Голос</a><a href="#auditoriya">Аудитория</a>
     </nav>
     <div class="topr"><div class="upd num" id="upd"></div><button type="button" class="thm" id="thm" aria-label="Сменить тему"></button></div>
   </header>
@@ -562,6 +568,13 @@ table.sp tr.sel td{background:var(--blue-dim)}table.sp tr.sel td:first-child{box
   <section id="golos" hidden>
     <div class="h2row"><h2>Голос аудитории</h2><span class="cap num" id="voiceCap"></span></div>
     <div class="voice" id="voice"></div>
+  </section>
+
+  <!-- Аудитория: возраст и пол, кто смотрит и кто подписан -->
+  <section id="auditoriya" hidden>
+    <div class="h2row"><h2>Аудитория</h2><span class="cap num" id="audCap"></span></div>
+    <div class="aud" id="aud"></div>
+    <p class="sp-note" id="audNote"></p>
   </section>
 
   <!-- 8. С кем поговорить -->
@@ -785,6 +798,26 @@ function renderPod(){
       <td class="${c('fol')}">${fmt(v('fol'),mk('fol'))}<small>${mk('fol').norm!=null?'норма '+fmt(mk('fol').norm,mk('fol')):''}</small></td>
       ${['save','share','com'].map(k=>`<td class="${c(k)}">${fmt(v(k),mk(k))}<small>${mk(k).norm!=null?'норма '+fmt(mk(k).norm,mk(k)):''}</small></td>`).join('')}
       <td>${n?`${ok} из ${n}`:'—'}<small>${n?'целей у роликов':''}</small></td></tr>`}).join('');
+}
+function renderAud(){
+  const A=D.audience||{};if(!A.reached||!A.followers){$('auditoriya').hidden=true;return}
+  const AGES=['13-17','18-24','25-34','35-44','45-54','55-64','65+'];
+  const sum=(rows,f)=>rows.filter(f).reduce((a,r)=>a+r[2],0);
+  const prep=rows=>{const known=sum(rows,r=>r[1]!=='U'),all=sum(rows,()=>true);
+    return {all,u:all?Math.round((all-known)/all*100):0,m:known?sum(rows,r=>r[1]==='M')/known*100:0,
+      ages:AGES.map(a=>({a,M:sum(rows,r=>r[0]===a&&r[1]==='M')/known*100,F:sum(rows,r=>r[0]===a&&r[1]==='F')/known*100}))}};
+  const V=prep(A.reached),S=prep(A.followers);
+  // тепловая таблица: чем ярче клетка, тем больше людей; шкала общая для всех клеток
+  const ages=AGES.map((a,i)=>[a,V.ages[i],S.ages[i]]).filter(([,v,s])=>v.M+v.F+s.M+s.F>=1);
+  const mx=Math.max(...ages.flatMap(([,v,s])=>[v.M,v.F,s.M,s.F]));
+  const pc=x=>x<1&&x>0?'<1%':Math.round(x)+'%';
+  const cell=(x,c)=>{const k=Math.max(14,Math.round(x/mx*100));return `<td style="background:color-mix(in srgb,${c} ${k}%,var(--raise));color:${k>=70?'#fff':'var(--t1)'}">${pc(x)}</td>`};
+  const MC='#4f8dff',FC='#ff6fa8';
+  $('aud').innerHTML=`<p class="sub">Смотрят: видели ролики в этом месяце, ${thou(V.all)} ${plural(V.all,'человек','человека','человек')}, мужчин ${pc(V.m)}. Подписаны: ${thou(S.all)} ${plural(S.all,'человек','человека','человек')}, мужчин ${pc(S.m)}.</p>
+    <table><tr><th></th><th colspan="2" class="g">Смотрят</th><th colspan="2" class="g">Подписаны</th></tr><tr><th></th><th>мужчины</th><th>женщины</th><th>мужчины</th><th>женщины</th></tr>
+    ${ages.map(([a,v,s])=>`<tr><td class="a">${a.replace('-','–')}</td>${cell(v.M,MC)}${cell(v.F,FC)}${cell(s.M,MC)}${cell(s.F,FC)}</tr>`).join('')}</table>`;
+  $('audCap').textContent=A.at?`на ${dt(A.at)}`:'';
+  $('audNote').textContent=`Чем ярче клетка, тем больше там людей. Все клетки «Смотрят» вместе дают 100%, все клетки «Подписаны» тоже. Считаем от тех, у кого указан пол: он не указан у ${V.u}% зрителей и ${S.u}% подписчиков.`;
 }
 function renderAll(){renderStrip();renderSel();renderSignals();renderChart();renderPod();
   document.querySelector('.crumb b').textContent=reelOf(selReel).nm;}
@@ -1052,6 +1085,7 @@ fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status
   $('foot').hidden=false;
   renderStatic();
   renderAll();
+  renderAud();
   $('ldmsg').remove();
   // разделы появились только сейчас: прямая ссылка вида /#spros докручивается сама
   // перезагрузка всегда открывает страницу сверху и убирает метку раздела из адреса

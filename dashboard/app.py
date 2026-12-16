@@ -45,6 +45,7 @@ def loop():
             run("views_log.py")
             if os.environ.get("ANTHROPIC_API_KEY"):
                 run("voice_tag.py")
+            run("audience.py")
             build()
         else:
             print("Снимок не получился, страница осталась на прошлом. Повтор через 30 минут.")
