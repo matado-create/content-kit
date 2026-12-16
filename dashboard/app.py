@@ -53,6 +53,16 @@ def loop():
 
 def save_tags(d):
     """Разметка ролика со страницы: название, подача, тема, цель, длина или отметка «не в счет»."""
+    path = DATA / "tags-edit.json"
+    if isinstance(d.get("order"), list):  # порядок строк «Скорости набора», задается перетаскиванием
+        order = [str(x) for x in d["order"] if re.fullmatch(r"[A-Za-z0-9_-]{5,40}", str(x))][:500]
+        with LOCK:
+            tags = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+            tags["_order"] = order
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(tags, ensure_ascii=False, indent=1), encoding="utf-8")
+            tmp.replace(path)
+        return
     code = str(d.get("id") or "")
     if not re.fullmatch(r"[A-Za-z0-9_-]{5,40}", code):
         raise ValueError("плохой код ролика")
@@ -138,7 +148,7 @@ class Page(BaseHTTPRequestHandler):
             return
         origin = self.headers.get("Origin", "").split("://")[-1]
         size = int(self.headers.get("Content-Length") or 0)
-        if self.path != "/ig-tags" or origin != self.headers.get("Host") or not 0 < size <= 4000:
+        if self.path != "/ig-tags" or origin != self.headers.get("Host") or not 0 < size <= 16000:
             return self.send_error(403)
         try:
             save_tags(json.loads(self.rfile.read(size)))

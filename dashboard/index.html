@@ -285,6 +285,7 @@ table.sp tr.sel td{background:var(--blue-dim)}table.sp tr.sel td:first-child{box
 .offb{flex:none;width:28px;height:28px;border-radius:6px;display:grid;place-items:center;color:var(--t3);opacity:.55}
 .offb svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round}
 .offb:hover,.offb:focus-visible,tr.pick:hover .offb{opacity:1}.offb:hover{background:var(--band);color:var(--t1)}
+#spBody tr.pick{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body.sp-dragging,body.sp-dragging *{cursor:grabbing!important}tr.pick.drag{opacity:.4}tr.pick.dropB td{box-shadow:inset 0 2px 0 var(--blue)}tr.pick.dropA td{box-shadow:inset 0 -2px 0 var(--blue)}
 .offl{margin:14px 0 0;font-size:13px;color:var(--t3)}
 .offl ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px}
 .offl li{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 10px;border:1px solid var(--line);border-radius:6px;color:var(--t2)}
@@ -655,7 +656,7 @@ function renderChart(){
   $('chartSub').textContent=`норма ${fmt(m.norm,m)}, обычно ${fmt(m.lo,m).replace(/%$/,'')}–${fmt(m.hi,m)}${m.inv?' · меньше лучше':''}${m.k==='fol'?' · от охвата':''}`;
   $('chartFix').textContent=(t=>t[0].toUpperCase()+t.slice(1))(m.fix.replace(/^Если выше нормы: /,''));
   document.querySelector('.fix b').textContent=m.inv?'если выше нормы':'если ниже нормы';
-  // много роликов: не меньше 80 px на ролик, чтобы подпись влезала в одну строку; график листается вбок (слово Ромы 16.12)
+  // много роликов: не меньше 80 px на ролик, чтобы подпись влезала в одну строку; график листается вбок
   const W=Math.max(260,box.clientWidth,RR.length*80+16),H=box.clientWidth<420?200:236,L=8,Rt=8,T=18,B=34;
   const mx=scaleMax(m),y=v=>T+(1-v/mx)*(H-T-B),n=RR.length,step=(W-L-Rt)/n;
   let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m.nm)} по роликам: ${n}">`;
@@ -796,7 +797,39 @@ function goto(k){
 }
 
 // скорость набора: данные D.speed = [{id,nm,pub,th,url,age,views,pts:[[часы,просмотры]],ph,base}]
-let spSel=null,spAll=false;const SP_TOP=8;  // в таблице 8 самых новых, остальные свернуты
+let spSel=null,spAll=false,spOrd=null,spDrag=null,spT=0;const SP_TOP=8;  // в таблице 8 первых, остальные свернуты
+// порядок строк задается перетаскиванием мышью или пальцем; новые ролики встают наверх
+// перетаскивание строк: мышь — сразу при движении, палец — после удержания 0,35 с (иначе мешает прокрутке)
+let spSkipClick=false;
+function spDragInit(ids){
+  const body=$('spBody');let st=null;
+  const clear=()=>body.querySelectorAll('.drag,.dropB,.dropA').forEach(x=>x.classList.remove('drag','dropB','dropA'));
+  const over=(x,y)=>{const el=document.elementFromPoint(x,y),tr=el&&el.closest('#spBody tr.pick');if(!tr||tr.dataset.id===st.id)return null;const b=tr.getBoundingClientRect();return {tr,up:y<b.top+b.height/2}};
+  // у края экрана страница сама едет, чтобы дотянуть строку до невидимой
+  const edge=()=>{if(!st||!st.on)return;const v=st.cy<80?-10:st.cy>innerHeight-80?10:0;if(v){scrollBy(0,v);move(st.cx,st.cy)}st.raf=requestAnimationFrame(edge)};
+  const move=(x,y)=>{st.cx=x;st.cy=y;body.querySelectorAll('.dropB,.dropA').forEach(t=>t.classList.remove('dropB','dropA'));const o=over(x,y);st.to=o;if(o)o.tr.classList.add(o.up?'dropB':'dropA')};
+  const start=()=>{st.on=true;st.cx=st.x;st.cy=st.y;st.raf=requestAnimationFrame(edge);st.tr.classList.add('drag');document.body.classList.add('sp-dragging');if(navigator.vibrate)navigator.vibrate(15)};
+  const end=()=>{const s0=st;st=null;clearTimeout(s0&&s0.t);if(s0)cancelAnimationFrame(s0.raf);document.body.classList.remove('sp-dragging');clear();if(!s0||!s0.on)return;
+    spSkipClick=true;setTimeout(()=>spSkipClick=false,50);
+    if(!s0.to)return;const n=ids.filter(x=>x!==s0.id);n.splice(n.indexOf(s0.to.tr.dataset.id)+(s0.to.up?0:1),0,s0.id);spSel=s0.id;saveOrder(n)};
+  body.querySelectorAll('tr.pick').forEach(tr=>{
+    tr.onmousedown=e=>{if(e.button||e.target.closest('a,button'))return;st={id:tr.dataset.id,tr,x:e.clientX,y:e.clientY,on:false};e.preventDefault()};
+    tr.addEventListener('touchstart',e=>{if(e.target.closest('a,button'))return;const t=e.touches[0];st={id:tr.dataset.id,tr,x:t.clientX,y:t.clientY,on:false};st.t=setTimeout(()=>{if(st)start()},350)},{passive:true});
+    tr.addEventListener('touchmove',e=>{if(!st)return;const t=e.touches[0];if(st.on){e.preventDefault();move(t.clientX,t.clientY)}else if(Math.hypot(t.clientX-st.x,t.clientY-st.y)>8){clearTimeout(st.t);st=null}},{passive:false});
+    tr.addEventListener('touchend',end);tr.addEventListener('touchcancel',()=>{if(st)st.to=null;end()});
+    tr.oncontextmenu=e=>{if(st&&st.on)e.preventDefault()};
+  });
+  document.onmousemove=e=>{if(!st||st.t)return;if(!st.on){if(Math.abs(e.clientY-st.y)<5)return;start()}move(e.clientX,e.clientY)};
+  document.onmouseup=()=>{if(st&&!st.t)end()};
+}
+function saveOrder(ids){
+  spOrd=ids;const w=document.querySelector('.sp-wrap'),sl=w.scrollLeft;renderSpeed();w.scrollLeft=sl;
+  const nr=$('spBody').querySelector(`tr[data-id="${CSS.escape(spSel)}"]`);if(nr)nr.focus({preventScroll:true});
+  clearTimeout(spT);spT=setTimeout(()=>{offQ=offQ.then(async()=>{
+    try{const rs=await fetch('/ig-tags',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order:spOrd}),credentials:'same-origin'});
+      if(!rs.ok)throw new Error(rs.status===401?'вход истек, обнови страницу':'сервер ответил '+rs.status);if(offErr){offErr='';renderOff()}
+    }catch(err){offErr='Порядок не сохранился: '+err.message;renderOff()}})},600);
+}
 // ролики «не в счет» (пробные, перемонтажи): их нет нигде в статистике
 const PEND={};let offErr='',offQ=Promise.resolve();
 const isOff=r=>r.id in PEND?PEND[r.id]:!!r.off;
@@ -818,6 +851,8 @@ function renderOff(){
 function renderSpeed(){
   renderOff();
   const ALL=(D.speed||[]).filter(r=>r.views!=null),R=ALL.filter(r=>!isOff(r)).filter(r=>r.pts&&r.pts.length>1&&r.age>0&&r.views!=null);
+  const ORD=spOrd||D.order||[];
+  if(ORD.length){const pos=new Map(ORD.map((id,i)=>[id,i])),nw=R.filter(r=>!pos.has(r.id)),kp=R.filter(r=>pos.has(r.id)).sort((a,b)=>pos.get(a.id)-pos.get(b.id));R.splice(0,R.length,...nw,...kp)}
   $('skorost').hidden=!R.length;if(!R.length)return;
   const med=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length?(s.length%2?s[m]:(s[m-1]+s[m])/2):null};
   const at=(r,h)=>{const p=r.pts;if(h>r.age+0.01)return null;for(let i=1;i<p.length;i++){if(p[i][0]>=h){const [h0,v0]=p[i-1],[h1,v1]=p[i];return v0+(v1-v0)*(h-h0)/((h1-h0)||1)}}return p[p.length-1][1]};
@@ -849,10 +884,12 @@ function renderSpeed(){
   const tg=$('spBody').querySelector('.sp-tg');if(tg)tg.onclick=()=>{spAll=!spAll;renderSpeed()};
   $('spCap').textContent=`цифры на ${D.updated}`;
   const sAt=(D.reels||[]).map(x=>(splitOf(x)||{}).at).filter(Boolean).sort().pop();$('spSplitAt').textContent=sAt?`, снято ${dt(sAt)}`:'';
+  const ids=R.map(o=>o.id);
+  spDragInit(R.map(o=>o.id));
   $('spBody').querySelectorAll('.offb').forEach(b=>{b.onclick=e=>{e.stopPropagation();setOff(b.closest('tr').dataset.id,true)};b.onkeydown=e=>e.stopPropagation()});
   $('spBody').querySelectorAll('tr.pick').forEach(tr=>{const go=()=>{const w=document.querySelector('.sp-wrap'),sl=w.scrollLeft;spSel=tr.dataset.id;renderSpeed();w.scrollLeft=sl;
     const nr=$('spBody').querySelector(`tr[data-id="${CSS.escape(spSel)}"]`);if(nr)nr.focus({preventScroll:true});
-    const c=document.querySelector('.sp-chart').getBoundingClientRect();if(c.top>innerHeight-120)document.querySelector('.sp-chart').scrollIntoView({behavior:'smooth',block:'start'})};tr.onclick=e=>{if(!e.target.closest('a'))go()};tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+    const c=document.querySelector('.sp-chart').getBoundingClientRect();if(c.top>innerHeight-120)document.querySelector('.sp-chart').scrollIntoView({behavior:'smooth',block:'start'})};tr.onclick=e=>{if(spSkipClick)return;if(!e.target.closest('a'))go()};tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
   // график
   const svg=$('spCh'),W=Math.max(300,svg.clientWidth||600),Hh=240,L=64,B=22;
   const r=R.find(o=>o.id===spSel),H=r.age<=12?12:Math.min(168,Math.ceil(r.age/24)*24);
