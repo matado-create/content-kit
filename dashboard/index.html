@@ -285,6 +285,7 @@ table.sp tr.sel td{background:var(--blue-dim)}table.sp tr.sel td:first-child{box
 .offb{flex:none;width:28px;height:28px;border-radius:6px;display:grid;place-items:center;color:var(--t3);opacity:.55}
 .offb svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round}
 .offb:hover,.offb:focus-visible,tr.pick:hover .offb{opacity:1}.offb:hover{background:var(--band);color:var(--t1)}
+.sps{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}.sps:hover{color:var(--t1)}.sps.on{color:var(--t1)}.sps.on::after{content:" ▾";font-size:.8em}
 #spBody tr.pick{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body.sp-dragging,body.sp-dragging *{cursor:grabbing!important}tr.pick.drag{opacity:.4}tr.pick.dropB td{box-shadow:inset 0 2px 0 var(--blue)}tr.pick.dropA td{box-shadow:inset 0 -2px 0 var(--blue)}
 .offl{margin:14px 0 0;font-size:13px;color:var(--t3)}
 .offl ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px}
@@ -459,10 +460,10 @@ table.sp tr.sel td{background:var(--blue-dim)}table.sp tr.sel td:first-child{box
   <nav class="nav">
     <a href="#skorost" class="on">Скорость набора</a>
     <a href="#roliki">Ролики <span class="cnt num" id="cntReels"></span></a>
+    <a href="#auditoriya">Аудитория</a>
     <a href="#zhdut">Ждут ответа <span class="cnt new num" id="cntWait"></span></a>
     <a href="#spros">Спрос <span class="cnt num" id="cntSpros"></span></a>
     <a href="#golos">Голос аудитории <span class="cnt new num" id="cntVoice"></span></a>
-    <a href="#auditoriya">Аудитория</a>
   </nav>
   <div class="side-foot">
     <div class="num" id="sfDm"></div>
@@ -473,7 +474,7 @@ table.sp tr.sel td{background:var(--blue-dim)}table.sp tr.sel td:first-child{box
   <header class="top">
     <div class="crumb">Ролики<span>/</span><b></b></div>
     <nav class="mnav" aria-label="Разделы">
-      <a href="#skorost" class="on">Скорость</a><a href="#roliki">Ролики</a><a href="#zhdut">Директ</a><a href="#spros">Спрос</a><a href="#golos">Голос</a><a href="#auditoriya">Аудитория</a>
+      <a href="#skorost" class="on">Скорость</a><a href="#roliki">Ролики</a><a href="#auditoriya">Аудитория</a><a href="#zhdut">Директ</a><a href="#spros">Спрос</a><a href="#golos">Голос</a>
     </nav>
     <div class="topr"><div class="upd num" id="upd"></div><button type="button" class="thm" id="thm" aria-label="Сменить тему"></button></div>
   </header>
@@ -494,7 +495,7 @@ table.sp tr.sel td{background:var(--blue-dim)}table.sp tr.sel td:first-child{box
     <div class="h2row"><h2>Скорость набора просмотров</h2><span class="cap num" id="spCap"></span></div>
     <p class="sp-hint">таблица листается вбок →</p>
     <div class="sp-wrap"><table class="sp">
-      <thead><tr><th>Ролик</th><th>1-й день</th><th>2-й день</th><th>3-й день</th><th>4-й день</th><th>5-й и дальше</th><th>Всего</th><th>Из них новым</th><th>Сейчас, в час</th></tr></thead>
+      <thead><tr><th>Ролик</th><th>1-й день</th><th>2-й день</th><th>3-й день</th><th>4-й день</th><th>5-й и дальше</th><th><button type="button" class="sps" data-k="views">Всего</button></th><th><button type="button" class="sps" data-k="new">Из них новым</button></th><th><button type="button" class="sps" data-k="ph">Сейчас, в час</button></th></tr></thead>
       <tbody id="spBody"></tbody>
     </table></div>
     <div class="offl" id="offBox" hidden></div>
@@ -548,6 +549,13 @@ table.sp tr.sel td{background:var(--blue-dim)}table.sp tr.sel td:first-child{box
     </div>
   </section>
 
+  <!-- Аудитория: возраст и пол, кто смотрит и кто подписан -->
+  <section id="auditoriya" hidden>
+    <div class="h2row"><h2>Аудитория</h2><span class="cap num" id="audCap"></span></div>
+    <div class="aud" id="aud"></div>
+    <p class="sp-note" id="audNote"></p>
+  </section>
+
   <!-- 4б. Ждут ответа в директе -->
   <section id="zhdut" hidden>
     <div class="h2row"><h2>Ждут ответа в директе</h2><span class="cap num" id="waitCap"></span></div>
@@ -568,13 +576,6 @@ table.sp tr.sel td{background:var(--blue-dim)}table.sp tr.sel td:first-child{box
   <section id="golos" hidden>
     <div class="h2row"><h2>Голос аудитории</h2><span class="cap num" id="voiceCap"></span></div>
     <div class="voice" id="voice"></div>
-  </section>
-
-  <!-- Аудитория: возраст и пол, кто смотрит и кто подписан -->
-  <section id="auditoriya" hidden>
-    <div class="h2row"><h2>Аудитория</h2><span class="cap num" id="audCap"></span></div>
-    <div class="aud" id="aud"></div>
-    <p class="sp-note" id="audNote"></p>
   </section>
 
   <!-- 8. С кем поговорить -->
@@ -830,7 +831,7 @@ function goto(k){
 }
 
 // скорость набора: данные D.speed = [{id,nm,pub,th,url,age,views,pts:[[часы,просмотры]],ph,base}]
-let spSel=null,spAll=false,spPins=null,spDrag=null,spT=0;const SP_TOP=8;  // в таблице 8 первых, остальные свернуты
+let spKey=localStorage.getItem('spKey')||'ph',spSel=null,spAll=false,spPins=null,spDrag=null,spT=0;const SP_TOP=8;  // в таблице 8 первых, остальные свернуты
 // перетаскивание строк: мышь — сразу при движении, палец — после удержания 0,35 с (иначе мешает прокрутке)
 let spSkipClick=false;
 function spDragInit(ids){
@@ -885,7 +886,10 @@ function renderSpeed(){
   const ALL=(D.speed||[]).filter(r=>r.views!=null),R=ALL.filter(r=>!isOff(r)).filter(r=>r.pts&&r.pts.length>1&&r.age>0&&r.views!=null);
   // порядок: всегда по скорости «сейчас, в час»; ролик моложе суток наверху;
   // перетащенный руками стоит на своем месте, пока по скорости ему место ниже; разгонится — встает по скорости
-  {const byPh=(a,b)=>(b.ph??-1)-(a.ph??-1),PIN=spPins||D.pins||{};
+  // сортировка по нажатому столбцу «Всего», «Из них новым» или «Сейчас, в час», правила те же
+  const KEY={views:r=>r.views,new:r=>(splitOf((D.reels||[]).find(x=>x.id===r.id))||{}).n,ph:r=>r.ph}[spKey]||(r=>r.ph);
+  document.querySelectorAll('.sps').forEach(b=>{const on=b.dataset.k===spKey;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.onclick=()=>{spKey=b.dataset.k;localStorage.setItem('spKey',spKey);renderSpeed()}});
+  {const byPh=(a,b)=>(KEY(b)??-1)-(KEY(a)??-1),PIN=spPins||D.pins||{};
     const nw=R.filter(r=>r.age<24).sort(byPh),old=R.filter(r=>r.age>=24).sort(byPh),at0=p=>Math.max(p,nw.length);
     const pin=old.filter((r,i)=>r.id in PIN&&nw.length+i>at0(PIN[r.id])).sort((a,b)=>PIN[a.id]-PIN[b.id]),ps=new Set(pin.map(r=>r.id));
     const out=[...nw,...old.filter(r=>!ps.has(r.id))];pin.forEach(r=>out.splice(Math.min(at0(PIN[r.id]),out.length),0,r));R.splice(0,R.length,...out)}
