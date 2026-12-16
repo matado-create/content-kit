@@ -797,8 +797,7 @@ function goto(k){
 }
 
 // скорость набора: данные D.speed = [{id,nm,pub,th,url,age,views,pts:[[часы,просмотры]],ph,base}]
-let spSel=null,spAll=false,spOrd=null,spDrag=null,spT=0;const SP_TOP=8;  // в таблице 8 первых, остальные свернуты
-// порядок строк задается перетаскиванием мышью или пальцем; новые ролики встают наверх
+let spSel=null,spAll=false,spPins=null,spDrag=null,spT=0;const SP_TOP=8;  // в таблице 8 первых, остальные свернуты
 // перетаскивание строк: мышь — сразу при движении, палец — после удержания 0,35 с (иначе мешает прокрутке)
 let spSkipClick=false;
 function spDragInit(ids){
@@ -811,7 +810,7 @@ function spDragInit(ids){
   const start=()=>{st.on=true;st.cx=st.x;st.cy=st.y;st.raf=requestAnimationFrame(edge);st.tr.classList.add('drag');document.body.classList.add('sp-dragging');if(navigator.vibrate)navigator.vibrate(15)};
   const end=()=>{const s0=st;st=null;clearTimeout(s0&&s0.t);if(s0)cancelAnimationFrame(s0.raf);document.body.classList.remove('sp-dragging');clear();if(!s0||!s0.on)return;
     spSkipClick=true;setTimeout(()=>spSkipClick=false,50);
-    if(!s0.to)return;const n=ids.filter(x=>x!==s0.id);n.splice(n.indexOf(s0.to.tr.dataset.id)+(s0.to.up?0:1),0,s0.id);spSel=s0.id;saveOrder(n)};
+    if(!s0.to)return;const n=ids.filter(x=>x!==s0.id);n.splice(n.indexOf(s0.to.tr.dataset.id)+(s0.to.up?0:1),0,s0.id);spSel=s0.id;savePin(s0.id,n.indexOf(s0.id))};
   body.querySelectorAll('tr.pick').forEach(tr=>{
     tr.onmousedown=e=>{if(e.button||e.target.closest('a,button'))return;st={id:tr.dataset.id,tr,x:e.clientX,y:e.clientY,on:false};e.preventDefault()};
     tr.addEventListener('touchstart',e=>{if(e.target.closest('a,button'))return;const t=e.touches[0];st={id:tr.dataset.id,tr,x:t.clientX,y:t.clientY,on:false};st.t=setTimeout(()=>{if(st)start()},350)},{passive:true});
@@ -822,11 +821,11 @@ function spDragInit(ids){
   document.onmousemove=e=>{if(!st||st.t)return;if(!st.on){if(Math.abs(e.clientY-st.y)<5)return;start()}move(e.clientX,e.clientY)};
   document.onmouseup=()=>{if(st&&!st.t)end()};
 }
-function saveOrder(ids){
-  spOrd=ids;const w=document.querySelector('.sp-wrap'),sl=w.scrollLeft;renderSpeed();w.scrollLeft=sl;
+function savePin(id,pos){
+  spPins={...(spPins||D.pins||{}),[id]:pos};const w=document.querySelector('.sp-wrap'),sl=w.scrollLeft;renderSpeed();w.scrollLeft=sl;
   const nr=$('spBody').querySelector(`tr[data-id="${CSS.escape(spSel)}"]`);if(nr)nr.focus({preventScroll:true});
   clearTimeout(spT);spT=setTimeout(()=>{offQ=offQ.then(async()=>{
-    try{const rs=await fetch('/ig-tags',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order:spOrd}),credentials:'same-origin'});
+    try{const rs=await fetch('/ig-tags',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pins:spPins}),credentials:'same-origin'});
       if(!rs.ok)throw new Error(rs.status===401?'вход истек, обнови страницу':'сервер ответил '+rs.status);if(offErr){offErr='';renderOff()}
     }catch(err){offErr='Порядок не сохранился: '+err.message;renderOff()}})},600);
 }
@@ -851,8 +850,12 @@ function renderOff(){
 function renderSpeed(){
   renderOff();
   const ALL=(D.speed||[]).filter(r=>r.views!=null),R=ALL.filter(r=>!isOff(r)).filter(r=>r.pts&&r.pts.length>1&&r.age>0&&r.views!=null);
-  const ORD=spOrd||D.order||[];
-  if(ORD.length){const pos=new Map(ORD.map((id,i)=>[id,i])),nw=R.filter(r=>!pos.has(r.id)),kp=R.filter(r=>pos.has(r.id)).sort((a,b)=>pos.get(a.id)-pos.get(b.id));R.splice(0,R.length,...nw,...kp)}
+  // порядок: всегда по скорости «сейчас, в час»; ролик моложе суток наверху;
+  // перетащенный руками стоит на своем месте, пока по скорости ему место ниже; разгонится — встает по скорости
+  {const byPh=(a,b)=>(b.ph??-1)-(a.ph??-1),PIN=spPins||D.pins||{};
+    const nw=R.filter(r=>r.age<24).sort(byPh),old=R.filter(r=>r.age>=24).sort(byPh),at0=p=>Math.max(p,nw.length);
+    const pin=old.filter((r,i)=>r.id in PIN&&nw.length+i>at0(PIN[r.id])).sort((a,b)=>PIN[a.id]-PIN[b.id]),ps=new Set(pin.map(r=>r.id));
+    const out=[...nw,...old.filter(r=>!ps.has(r.id))];pin.forEach(r=>out.splice(Math.min(at0(PIN[r.id]),out.length),0,r));R.splice(0,R.length,...out)}
   $('skorost').hidden=!R.length;if(!R.length)return;
   const med=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length?(s.length%2?s[m]:(s[m-1]+s[m])/2):null};
   const at=(r,h)=>{const p=r.pts;if(h>r.age+0.01)return null;for(let i=1;i<p.length;i++){if(p[i][0]>=h){const [h0,v0]=p[i-1],[h1,v1]=p[i];return v0+(v1-v0)*(h-h0)/((h1-h0)||1)}}return p[p.length-1][1]};
@@ -1035,6 +1038,7 @@ function reload(d){ // новые данные после разметки: вы
   D=seen(d);M=M0.filter(m=>D.norms&&D.norms[m.k]).map(m=>Object.assign({...m},D.norms[m.k]));R=[...D.reels].reverse();
   if(!reelOf(selReel))selReel=reelOf(D.latest)?D.latest:R[R.length-1].id;renderStatic();renderAll();
 }
+history.scrollRestoration='manual';  // браузер не возвращает на старое место при перезагрузке
 fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
   D=d;
   if(!Array.isArray(D.reels)||!D.reels.length)throw new Error('нет роликов');
@@ -1050,7 +1054,9 @@ fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status
   renderAll();
   $('ldmsg').remove();
   // разделы появились только сейчас: прямая ссылка вида /#spros докручивается сама
-  if(location.hash.length>1){const t=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(t)t.scrollIntoView();}
+  // перезагрузка всегда открывает страницу сверху и убирает метку раздела из адреса
+  if((performance.getEntriesByType('navigation')[0]||{}).type==='reload'){if(location.hash)history.replaceState(null,'',location.pathname+location.search);scrollTo(0,0)}
+  else if(location.hash.length>1){const t=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(t)t.scrollIntoView();}
 
   // подсветка раздела в навигации
   const links=[...document.querySelectorAll('.nav a,.mnav a')];

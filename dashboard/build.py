@@ -67,7 +67,7 @@ def main():
     tags = {}
     edits = load(IG / "tags-edit.json", {})  # разметка со страницы, пишет app.py
     for code, e in (edits or {}).items():
-        if not isinstance(e, dict):  # "_order" — порядок строк в «Скорости набора», не разметка ролика
+        if code.startswith("_") or not isinstance(e, dict):  # "_pins" — куда перетащили строки «Скорости набора», не разметка ролика
             continue
         t = dict(tags.get(code, {}))
         if e.get("name"):
@@ -249,7 +249,7 @@ def main():
         "head": head, "edit": edit, "why": why, "focus": focus,
         "voice": voice,
         "speed": speed,
-        "order": (edits or {}).get("_order") or [],  # порядок строк, заданный перетаскиванием
+        "pins": (edits or {}).get("_pins") or {},  # ролик → место, куда перетащили строку
         "day": day,
         "split": snap.get("split"), "split24": split24,
         "warn": WARN,

@@ -54,11 +54,14 @@ def loop():
 def save_tags(d):
     """Разметка ролика со страницы: название, подача, тема, цель, длина или отметка «не в счет»."""
     path = DATA / "tags-edit.json"
-    if isinstance(d.get("order"), list):  # порядок строк «Скорости набора», задается перетаскиванием
-        order = [str(x) for x in d["order"] if re.fullmatch(r"[A-Za-z0-9_-]{5,40}", str(x))][:500]
+    if isinstance(d.get("pins"), dict):  # куда перетащили строки «Скорости набора»: код ролика → номер места
+        pins = {str(k): v for k, v in d["pins"].items()
+                if re.fullmatch(r"[A-Za-z0-9_-]{5,40}", str(k)) and isinstance(v, int) and not isinstance(v, bool) and 0 <= v < 500}
+        pins = dict(list(pins.items())[:500])
         with LOCK:
             tags = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-            tags["_order"] = order
+            tags.pop("_order", None)
+            tags["_pins"] = pins
             tmp = path.with_suffix(".tmp")
             tmp.write_text(json.dumps(tags, ensure_ascii=False, indent=1), encoding="utf-8")
             tmp.replace(path)
