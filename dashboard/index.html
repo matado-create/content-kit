@@ -1073,7 +1073,7 @@ const M0=M.map(m=>({...m}));
 function seen(d){d.allReels=d.allReels||d.reels;const v=d.allReels.filter(r=>!isOff(r));d.reels=v.length?v:d.allReels;return d}
 function reload(d){ // новые данные после разметки: выбранный ролик и сигнал остаются
   D=seen(d);M=M0.filter(m=>D.norms&&D.norms[m.k]).map(m=>Object.assign({...m},D.norms[m.k]));R=[...D.reels].reverse();
-  if(!reelOf(selReel))selReel=reelOf(D.latest)?D.latest:R[R.length-1].id;renderStatic();renderAll();
+  if(!reelOf(selReel))selReel=reelOf(D.latest)?D.latest:R[R.length-1].id;renderStatic();renderAll();renderAud();
 }
 history.scrollRestoration='manual';  // браузер не возвращает на старое место при перезагрузке
 fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
@@ -1100,7 +1100,7 @@ fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status
   const links=[...document.querySelectorAll('.nav a,.mnav a')];
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const id=e.target.id;
     links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));}}),{rootMargin:'-45% 0px -50% 0px'});
-  ['skorost','roliki','zhdut','spros','golos','ludi'].forEach(id=>io.observe($(id)));
+  ['skorost','roliki','auditoriya','zhdut','spros','golos','ludi'].forEach(id=>io.observe($(id)));
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{renderChart();renderSpeed()},120)});
 
   // автообновление: раз в минуту и при возврате на вкладку смотрим, не собран ли новый data.json
