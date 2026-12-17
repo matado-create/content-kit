@@ -110,9 +110,8 @@ def main():
         dur = tg.get("dur")
         fr = (follows.get("rows") or {}).get(code, {})
         fol, fol_reach = fr.get("follows"), fr.get("reach")
-        # пробный ролик (Инстаграм не показал его подписчикам в ленте) скрыт из таблиц и «обычно»,
-        # но его просмотры идут в общие цифры; ручная пометка off в tags-edit.json важнее
-        off = tg["off"] if isinstance(tg.get("off"), bool) else m.get("is_shared_to_feed") is False
+        # пробные ролики идут в таблицы наравне с остальными; скрыт только ролик с пометкой off
+        off = tg["off"] if isinstance(tg.get("off"), bool) else False
         reels.append({
             "id": code, "mid": m["id"], "url": m["permalink"],
             "th": f"th/{code}.jpg" if (IG / "th" / f"{code}.jpg").exists() else None,
