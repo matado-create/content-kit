@@ -282,6 +282,9 @@ table.sp tr.sel td{background:var(--blue-dim)}table.sp tr.sel td:first-child{box
 .sp .thb{width:27px;height:48px;border-radius:4px}
 .sp .nm{color:var(--t1)}.sp .nm small{display:block;color:var(--t3);font-size:11px}
 .sp .rw .nm{flex:1;min-width:0}
+.pinb{flex:none;width:24px;height:28px;border-radius:6px;display:grid;place-items:center;color:var(--blue)}
+.pinb svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.pinb:hover{background:var(--band)}.pinb:focus-visible{outline:2px solid currentColor}
 .offb{flex:none;width:28px;height:28px;border-radius:6px;display:grid;place-items:center;color:var(--t3);opacity:.55}
 .offb svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round}
 .offb:hover,.offb:focus-visible,tr.pick:hover .offb{opacity:1}.offb:hover{background:var(--band);color:var(--t1)}
@@ -311,10 +314,14 @@ table.sp tr.sel td{background:var(--blue-dim)}table.sp tr.sel td:first-child{box
 @media (max-width:700px){
  .sp-hint{display:block}
  table.sp{min-width:920px}
- table.sp th:first-child,table.sp td:first-child{width:150px;position:sticky;left:0;background:var(--bg);z-index:1;padding-right:10px;box-shadow:6px 0 8px -6px rgba(0,0,0,.4)}
- table.sp tr.sel td:first-child{background:var(--bg)}
- .sp .nm{font-size:12px}.sp .thb{width:22px;height:39px}
- .sp .rw{gap:6px}.offb{width:32px;height:44px;margin-right:-8px}.offl button{height:40px}}
+ table.sp th:first-child,table.sp td:first-child{width:180px;position:sticky;left:0;background:var(--bg);z-index:1;padding-right:6px;box-shadow:6px 0 8px -6px rgba(0,0,0,.4)}
+ /* телефон: название не больше двух строк и не уходит под крестик, выделенная строка подсвечена целиком */
+ table.sp tr.sel td:first-child{background:linear-gradient(var(--blue-dim),var(--blue-dim)),var(--bg)}
+ .sp .nm{font-size:12px;line-height:1.3}.sp .thb{width:22px;height:39px}
+ .sp .nt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word}
+ .sp .nm small{font-size:10.5px;line-height:1.25}
+ .sp .rw{gap:6px}.offb{width:28px;height:44px}.offl button{height:40px}
+ .sp tr.sp-more td:first-child{overflow:visible;white-space:nowrap}.sp-tg{font-size:12px}}
 /* голос */
 .voice{display:grid;gap:0}
 .aud{max-width:640px}
@@ -856,7 +863,8 @@ function spDragInit(ids){
   document.onmouseup=()=>{if(st&&!st.t)end()};
 }
 function savePin(id,pos){
-  spPins={...(spPins||D.pins||{}),[id]:pos};const w=document.querySelector('.sp-wrap'),sl=w.scrollLeft;renderSpeed();w.scrollLeft=sl;
+  // pos null — закреп снят значком на строке
+  {const P={...(spPins||D.pins||{})};if(pos==null)delete P[id];else P[id]=pos;spPins=P}const w=document.querySelector('.sp-wrap'),sl=w.scrollLeft;renderSpeed();w.scrollLeft=sl;
   const nr=$('spBody').querySelector(`tr[data-id="${CSS.escape(spSel)}"]`);if(nr)nr.focus({preventScroll:true});
   clearTimeout(spT);spT=setTimeout(()=>{offQ=offQ.then(async()=>{
     try{const rs=await fetch('/ig-tags',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pins:spPins}),credentials:'same-origin'});
@@ -916,7 +924,7 @@ function renderSpeed(){
     const cells=COLS.map(([a,b])=>{
       if(r.age<=a)return '<td class="na">—</td>';
       const e=Math.min(b,r.age);return cell(at(r,e)-at(r,a),uinc(r,a,e),r.age<b?` · ${Math.max(1,Math.floor(r.age-a))} ч`:'')});
-    return `<tr class="pick${r.id===spSel?' sel':''}" data-id="${esc(r.id)}" tabindex="0"><td><div class="rw">${r.th?`<a class="thb" href="${esc(r.url)}" target="_blank" rel="noopener" title="Открыть ролик в Инстаграме"><img src="${esc(r.th)}" alt="" loading="lazy" width="27" height="48"></a>`:''}<span class="nm">${esc(r.nm)}<small>${esc(r.pub)}</small></span><button type="button" class="offb" title="Убрать из таблиц и из среднего" aria-label="Убрать ${esc(r.nm)} из таблиц и из среднего"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></div></td>
+    return `<tr class="pick${r.id===spSel?' sel':''}" data-id="${esc(r.id)}" tabindex="0"><td><div class="rw">${r.th?`<a class="thb" href="${esc(r.url)}" target="_blank" rel="noopener" title="Открыть ролик в Инстаграме"><img src="${esc(r.th)}" alt="" loading="lazy" width="27" height="48"></a>`:''}<span class="nm"><span class="nt">${esc(r.nm)}</span><small>${esc(r.pub)}</small></span>${r.id in (spPins||D.pins||{})?`<button type="button" class="pinb" title="Стоит здесь, потому что ты перенес. Нажми, чтобы вернуть на место по скорости" aria-label="Снять закреп ${esc(r.nm)}"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M5 1.5h4M5.6 1.5v4L3.5 8h7L8.4 5.5v-4M7 8v4.5"/></svg></button>`:''}<button type="button" class="offb" title="Убрать из таблиц и из среднего" aria-label="Убрать ${esc(r.nm)} из таблиц и из среднего"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></div></td>
     ${cells.join('')}<td class="tot"><span class="v">${r.views!=null?thou(r.views):'—'}</span>${newP(r.id)}</td>${folCell(r.id)}<td class="now"><span class="v">${r.ph!=null?thou(r.ph):'—'}</span>${vsY(r.ph,r.ph_y)}</td></tr>`}).filter((x,i)=>!hidS.has(R[i]));
   const nMore=R.length-SP_TOP;
   if(nMore>0){const hPh=hid.reduce((a,o)=>a+(o.ph||0),0),lbl=spAll?'Свернуть ▴':`Показать еще ${nMore} ${plural(nMore,'ролик','ролика','роликов')} ▾`;
@@ -929,6 +937,7 @@ function renderSpeed(){
   const sAt=(D.reels||[]).map(x=>(splitOf(x)||{}).at).filter(Boolean).sort().pop();$('spSplitAt').textContent=sAt?`, снято ${dt(sAt)}`:'';$('spFolAt').textContent=D.follows_at?`, снято ${dt(D.follows_at)}`:'';
   const ids=R.map(o=>o.id);
   spDragInit(R.map(o=>o.id));
+  $('spBody').querySelectorAll('.pinb').forEach(b=>{b.onclick=e=>{e.stopPropagation();savePin(b.closest('tr').dataset.id,null)};b.onkeydown=e=>e.stopPropagation()});
   $('spBody').querySelectorAll('.offb').forEach(b=>{b.onclick=e=>{e.stopPropagation();setOff(b.closest('tr').dataset.id,true)};b.onkeydown=e=>e.stopPropagation()});
   $('spBody').querySelectorAll('tr.pick').forEach(tr=>{const go=()=>{const w=document.querySelector('.sp-wrap'),sl=w.scrollLeft;spSel=tr.dataset.id;renderSpeed();w.scrollLeft=sl;
     const nr=$('spBody').querySelector(`tr[data-id="${CSS.escape(spSel)}"]`);if(nr)nr.focus({preventScroll:true});
