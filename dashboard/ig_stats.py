@@ -8,6 +8,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -31,12 +32,19 @@ if not TOKEN or not USER:
 def get(path, **params):
     params["access_token"] = TOKEN
     url = f"{API}/{path}?{urllib.parse.urlencode(params)}"
-    try:
-        with urllib.request.urlopen(url, timeout=30) as r:
-            return json.load(r)
-    except urllib.error.HTTPError as e:
-        err = json.load(e).get("error", {})
-        return {"error": f"{err.get('code')}: {err.get('message')}"}
+    # Meta иногда не отвечает (чаще всего на тяжелый запрос директа):
+    # три попытки по 60 секунд, потом ошибка в снимок, а не падение всего сбора
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            err = json.load(e).get("error", {})
+            return {"error": f"{err.get('code')}: {err.get('message')}"}
+        except (TimeoutError, urllib.error.URLError, OSError) as e:
+            last = type(e).__name__
+            time.sleep(5)
+    return {"error": f"нет ответа от Meta после трех попыток ({last})"}
 
 
 def get_all(path, **params):
