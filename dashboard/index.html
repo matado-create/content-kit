@@ -458,7 +458,7 @@ table.sp tr.sel td{background:var(--blue-dim)}table.sp tr.sel td:first-child{box
 <aside class="side" aria-label="Навигация">
   <div class="brand"><span class="mark" id="mk"></span><div><span id="un"></span><small>аналитика роликов</small></div></div>
   <nav class="nav">
-    <a href="#skorost" class="on">Скорость набора</a>
+    <a href="#skorost" class="on">Просмотры и подписки</a>
     <a href="#roliki">Ролики <span class="cnt num" id="cntReels"></span></a>
     <a href="#auditoriya">Аудитория</a>
     <a href="#zhdut">Ждут ответа <span class="cnt new num" id="cntWait"></span></a>
@@ -492,14 +492,14 @@ table.sp tr.sel td{background:var(--blue-dim)}table.sp tr.sel td:first-child{box
 
   <!-- 1. Скорость набора -->
   <section id="skorost" hidden>
-    <div class="h2row"><h2>Скорость набора просмотров</h2><span class="cap num" id="spCap"></span></div>
+    <div class="h2row"><h2>Просмотры и подписки</h2><span class="cap num" id="spCap"></span></div>
     <p class="sp-hint">таблица листается вбок →</p>
     <div class="sp-wrap"><table class="sp">
-      <thead><tr><th>Ролик</th><th>1-й день</th><th>2-й день</th><th>3-й день</th><th>4-й день</th><th>5-й и дальше</th><th><button type="button" class="sps" data-k="views">Всего</button></th><th><button type="button" class="sps" data-k="new">Из них новым</button></th><th><button type="button" class="sps" data-k="ph">Сейчас, в час</button></th></tr></thead>
+      <thead><tr><th>Ролик</th><th>1-й день</th><th>2-й день</th><th>3-й день</th><th>4-й день</th><th>5-й и дальше</th><th><button type="button" class="sps" data-k="views">Всего</button></th><th><button type="button" class="sps" data-k="fol">Подписки</button></th><th><button type="button" class="sps" data-k="ph">Сейчас, в час</button></th></tr></thead>
       <tbody id="spBody"></tbody>
     </table></div>
     <div class="offl" id="offBox" hidden></div>
-    <p class="sp-note"><span class="up">Зеленый</span>: в 1,5 раза и больше быстрее обычного. <span class="down">Оранжевый</span>: в 1,5 раза и больше медленнее. «· 11 ч»: день еще идет, сравниваем с обычным за те же часы. «Еще рано»: сравнивать пока не с чем. «Из них новым»: просмотры тех, кто на тебя не подписан<span id="spSplitAt"></span>. Meta отдает их с отставанием на несколько часов, поэтому они чуть меньше, чем «Всего».</p>
+    <p class="sp-note"><span class="up">Зеленый</span>: в 1,5 раза и больше быстрее обычного. <span class="down">Оранжевый</span>: в 1,5 раза и больше медленнее. «· 11 ч»: день еще идет, сравниваем с обычным за те же часы. «Еще рано»: сравнивать пока не с чем. Процент в «Всего»: доля просмотров от тех, кто на тебя не подписан<span id="spSplitAt"></span>. «Подписки»: сколько подписок принес ролик и его доля от подписок со всех роликов, по Business Suite<span id="spFolAt"></span>.</p>
     <div class="sp-chart">
       <h3 id="spChT"></h3>
       <div class="sp-leg"><span><i style="border-color:var(--blue)"></i>этот ролик</span><span><i style="border-color:var(--t3);border-top-style:dashed"></i>обычно</span><span>шкала по 10 раз: 100, 1 тыс., 10 тыс.</span></div>
@@ -831,7 +831,7 @@ function goto(k){
 }
 
 // скорость набора: данные D.speed = [{id,nm,pub,th,url,age,views,pts:[[часы,просмотры]],ph,base}]
-let spKey=localStorage.getItem('spKey')||'ph',spSel=null,spAll=false,spPins=null,spDrag=null,spT=0;const SP_TOP=8;  // в таблице 8 первых, остальные свернуты
+let spKey=(k=>k==='new'?'ph':k)(localStorage.getItem('spKey'))||'ph',spSel=null,spAll=false,spPins=null,spDrag=null,spT=0;const SP_TOP=8;  // в таблице 8 первых, остальные свернуты
 // перетаскивание строк: мышь — сразу при движении, палец — после удержания 0,35 с (иначе мешает прокрутке)
 let spSkipClick=false;
 function spDragInit(ids){
@@ -887,7 +887,8 @@ function renderSpeed(){
   // порядок: всегда по скорости «сейчас, в час»; ролик моложе суток наверху;
   // перетащенный руками стоит на своем месте, пока по скорости ему место ниже; разгонится — встает по скорости
   // сортировка по нажатому столбцу «Всего», «Из них новым» или «Сейчас, в час», правила те же
-  const KEY={views:r=>r.views,new:r=>(splitOf((D.reels||[]).find(x=>x.id===r.id))||{}).n,ph:r=>r.ph}[spKey]||(r=>r.ph);
+  const folOf=id=>((D.reels||[]).find(x=>x.id===id)||{}).fol_abs;
+  const KEY={views:r=>r.views,fol:r=>folOf(r.id),ph:r=>r.ph}[spKey]||(r=>r.ph);
   document.querySelectorAll('.sps').forEach(b=>{const on=b.dataset.k===spKey;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.onclick=()=>{spKey=b.dataset.k;localStorage.setItem('spKey',spKey);renderSpeed()}});
   {const byPh=(a,b)=>(KEY(b)??-1)-(KEY(a)??-1),PIN=spPins||D.pins||{};
     const nw=R.filter(r=>r.age<24).sort(byPh),old=R.filter(r=>r.age>=24).sort(byPh),at0=p=>Math.max(p,nw.length);
@@ -906,15 +907,17 @@ function renderSpeed(){
   // «сейчас, в час» против того же отрезка ровно сутки назад: рост зеленый, падение оранжевое, как в верхней строке
   const vsY=(n,y)=>{if(n==null||!y)return '';const d=Math.round((n/y-1)*100);return `<span class="x ${d>0?'up':d<0?'down':'mid'}">${d>0?'+':d<0?'−':''}${Math.abs(d)}%</span>`};
   const cell=(v,u,note)=>{const x=u?v/u:null;return `<td class="c ${cls(x)}"><span class="v">+${thou(v)}</span><span class="x ${cls(x)}">${x!=null?fx(x):'еще рано'}${note||''}</span></td>`};
-  const newCell=id=>{const s=splitOf((D.reels||[]).find(x=>x.id===id));return s?`<td><span class="v">${thou(s.n)}</span><span class="x ${newCls(s.p)}">${s.p}%</span></td>`:'<td class="na">—</td>'};
+  // «Всего»: под числом доля новых зрителей; «Подписки»: число и доля от подписок со всех роликов
+  const newP=id=>{const s=splitOf((D.reels||[]).find(x=>x.id===id));return s?`<span class="x ${newCls(s.p)}" title="Доля просмотров от тех, кто не подписан">${s.p}%</span>`:''};
+  const folSum=(D.reels||[]).reduce((a,x)=>a+(x.fol_abs||0),0);
+  const folCell=id=>{const f=folOf(id);return f!=null?`<td><span class="v">${thou(f)}</span><span class="x up">${(q=>q>0&&q<0.5?'<1':Math.round(q))(folSum?100*f/folSum:0)}%</span></td>`:'<td class="na">—</td>'};
   const hid=spAll?[]:R.filter((r,i)=>i>=SP_TOP&&r.id!==spSel),hidS=new Set(hid);
   const rows=R.map(r=>{
     const cells=COLS.map(([a,b])=>{
       if(r.age<=a)return '<td class="na">—</td>';
       const e=Math.min(b,r.age);return cell(at(r,e)-at(r,a),uinc(r,a,e),r.age<b?` · ${Math.max(1,Math.floor(r.age-a))} ч`:'')});
-    const ut=uinc(r,0,r.age),xt=ut&&r.views!=null?r.views/ut:null;
     return `<tr class="pick${r.id===spSel?' sel':''}" data-id="${esc(r.id)}" tabindex="0"><td><div class="rw">${r.th?`<a class="thb" href="${esc(r.url)}" target="_blank" rel="noopener" title="Открыть ролик в Инстаграме"><img src="${esc(r.th)}" alt="" loading="lazy" width="27" height="48"></a>`:''}<span class="nm">${esc(r.nm)}<small>${esc(r.pub)}</small></span><button type="button" class="offb" title="Убрать из таблиц и из среднего" aria-label="Убрать ${esc(r.nm)} из таблиц и из среднего"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></div></td>
-    ${cells.join('')}<td class="tot"><span class="v">${r.views!=null?thou(r.views):'—'}</span><span class="x ${cls(xt)}">${xt!=null?fx(xt):''}</span></td>${newCell(r.id)}<td class="now"><span class="v">${r.ph!=null?thou(r.ph):'—'}</span>${vsY(r.ph,r.ph_y)}</td></tr>`}).filter((x,i)=>!hidS.has(R[i]));
+    ${cells.join('')}<td class="tot"><span class="v">${r.views!=null?thou(r.views):'—'}</span>${newP(r.id)}</td>${folCell(r.id)}<td class="now"><span class="v">${r.ph!=null?thou(r.ph):'—'}</span>${vsY(r.ph,r.ph_y)}</td></tr>`}).filter((x,i)=>!hidS.has(R[i]));
   const nMore=R.length-SP_TOP;
   if(nMore>0){const hPh=hid.reduce((a,o)=>a+(o.ph||0),0),lbl=spAll?'Свернуть ▴':`Показать еще ${nMore} ${plural(nMore,'ролик','ролика','роликов')} ▾`;
     rows.splice(SP_TOP,0,`<tr class="med sp-more"><td><button type="button" class="sp-tg" aria-expanded="${spAll}">${lbl}</button></td>${COLS.map(()=>'<td></td>').join('')}<td></td><td></td><td class="now">${spAll?'':`<span class="v">+${thou(hPh)}</span><span class="x">в час</span>`}</td></tr>`)}
@@ -923,7 +926,7 @@ function renderSpeed(){
   $('spBody').innerHTML=rows.join('')+`<tr class="med tot-row"><td>Всего</td>${COLS.map(()=>'<td></td>').join('')}<td></td><td></td><td class="now"><span class="v">${thou(sumNow)}</span>${vsY(sN,sY)}</td></tr>`;
   const tg=$('spBody').querySelector('.sp-tg');if(tg)tg.onclick=()=>{spAll=!spAll;renderSpeed()};
   $('spCap').textContent=`цифры на ${D.updated}`;
-  const sAt=(D.reels||[]).map(x=>(splitOf(x)||{}).at).filter(Boolean).sort().pop();$('spSplitAt').textContent=sAt?`, снято ${dt(sAt)}`:'';
+  const sAt=(D.reels||[]).map(x=>(splitOf(x)||{}).at).filter(Boolean).sort().pop();$('spSplitAt').textContent=sAt?`, снято ${dt(sAt)}`:'';$('spFolAt').textContent=D.follows_at?`, снято ${dt(D.follows_at)}`:'';
   const ids=R.map(o=>o.id);
   spDragInit(R.map(o=>o.id));
   $('spBody').querySelectorAll('.offb').forEach(b=>{b.onclick=e=>{e.stopPropagation();setOff(b.closest('tr').dataset.id,true)};b.onkeydown=e=>e.stopPropagation()});
